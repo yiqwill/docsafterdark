@@ -216,7 +216,10 @@ function removeClassFromHTML(...classes: string[]): void {
 }
 
 function isOnHomepage(): boolean {
-    return document.querySelector(".docs-homescreen-gb-container") != null;
+    return (
+        /^\/document(?:\/u\/\d+)?\/?$/.test(location.pathname) ||
+        document.querySelector(".docs-homescreen-gb-container") != null
+    );
 }
 
 function getElementId(id: string): string {

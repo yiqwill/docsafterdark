@@ -1,18 +1,18 @@
 {
     "manifest_version": 3,
-    "name": "DocsAfterDark",
+    "name": "DocsAfterDark Home",
     "version": "0.0.0",
-    "description": "Beyond dark mode for Google Docs",
+    "description": "Themes for the Google Docs homepage and editor",
     "author": "Raymond Wang",
     "content_scripts": [
         {
             "matches": ["*://docs.google.com/document/*"],
             "js": ["docs.bundle.js"],
-            "css": ["global.bundle.css"]
+            "css": ["global.bundle.css", "home.bundle.css"]
         }
     ],
     "action": {
-        "default_title": "DocsAfterDark Settings",
+        "default_title": "DocsAfterDark Home Settings",
         "default_popup": "popup.html"
     },
     "web_accessible_resources": [

@@ -1,0 +1,317 @@
+@use "themes/palette";
+
+@mixin components {
+    background-color: var(--root-background-color) !important;
+    color: var(--primary-text-color) !important;
+
+    // Page, sticky headings and the Google bar. Target structure inside the bar
+    // because Google's short gb_* class names can change between builds.
+    :is(
+        body,
+        .docs-homescreen-container,
+        .docs-homescreen-homescreenmain,
+        .docs-homescreen-items-container,
+        .docs-homescreen-item-container,
+        .docs-homescreen-floater-grid-header,
+        .docs-homescreen-floater-header,
+        .docs-homescreen-list-header
+    ) {
+        background-color: var(--root-background-color) !important;
+        color: var(--primary-text-color) !important;
+    }
+
+    :is(
+        .docs-homescreen-gb-container,
+        .docs-homescreen-gb-container #gb,
+        .docs-homescreen-gb-container #gb > :first-child > div,
+        .docs-homescreen-gb-container header[role="banner"],
+        .docs-homescreen-fcc-flex-content-wrapper,
+        .docs-homescreen-fcc-content,
+        .docs-homescreen-templates-bar,
+        .docs-homescreen-templates-bar-content,
+        .docs-hs-tmp-sch,
+        .docs-homescreen-templates-gallery,
+        .docs-homescreen-empty-section-notice,
+        .docs-homescreen-leftmenu,
+        .docs-homescreen-drawer,
+        .docs-homescreen-navdrawer
+    ) {
+        background-color: var(--primary-background-color) !important;
+        border-color: var(--primary-border-color) !important;
+        color: var(--primary-text-color) !important;
+    }
+
+    // Search suggestions may be mounted outside the form.
+    :is(
+        #aso_search_form_anchor,
+        .docs-homescreen-gb-container form[role="search"]
+    ) {
+        background-color: var(--secondary-background-color) !important;
+        border-color: var(--lighter-border-color) !important;
+        color: var(--primary-text-color) !important;
+
+        input {
+            background-color: transparent !important;
+            color: var(--primary-text-color) !important;
+
+            &::placeholder {
+                color: var(--tertiary-text-color) !important;
+            }
+        }
+
+        &:focus-within {
+            box-shadow: 0 0 0 2px var(--dad-home-accent) !important;
+        }
+    }
+
+    :is(
+        .aso-suggestions,
+        .ASO_PANEL,
+        .ASO_SUGGESTIONS_TABLE,
+        .docs-homescreen-gb-container [role="listbox"],
+        .docsshared-menu-bubble,
+        .goog-menu,
+        .modal-dialog,
+        .google-picker.modal-dialog-content
+    ) {
+        background-color: var(--menu-background) !important;
+        border-color: var(--lighter-border-color) !important;
+        color: var(--primary-text-color) !important;
+    }
+
+    // The previews themselves, app logos and avatars keep their native visuals.
+    :is(
+        .docs-homescreen-grid-item,
+        .docs-homescreen-grid-item-metadata-container,
+        .docs-homescreen-list-item
+    ) {
+        background-color: var(--primary-background-color) !important;
+        border-color: var(--lighter-border-color) !important;
+        color: var(--primary-text-color) !important;
+    }
+
+    :is(
+        .docs-homescreen-grid-item-thumbnail,
+        .docs-homescreen-templates-templateview-preview
+    ) {
+        border-color: var(--lighter-border-color) !important;
+    }
+
+    :is(
+        .docs-homescreen-grid-item-title,
+        .docs-homescreen-list-item-title,
+        .docs-homescreen-list-item-title-value,
+        .docs-homescreen-heading,
+        .docs-homescreen-floater-header-title,
+        .docs-homescreen-grid-header,
+        .docs-homescreen-templates-templateview-title,
+        .docs-homescreen-templates-bar-header,
+        .docs-hs-tmp-sch,
+        .docs-hs-tmp-title,
+        .docs-hs-tmp-contractedheader-text,
+        .docs-homescreen-owner-filter-label-text,
+        .docs-homescreen-leftmenu-material-menu-header,
+        .docs-homescreen-leftmenu-menuitem-text,
+        .docs-homescreen-leftmenu a,
+        .docs-homescreen-navdrawer a,
+        .ASO_SUGGESTIONS_CONTAINER [role="option"],
+        .goog-menuitem-content,
+        .modal-dialog-title,
+        .modal-dialog-content
+    ) {
+        color: var(--primary-text-color) !important;
+    }
+
+    :is(
+        .docs-homescreen-grid-item-time-container,
+        .docs-homescreen-list-item-time,
+        .docs-homescreen-list-item-owner,
+        .docs-homescreen-templates-templateview-style,
+        .docs-homescreen-templates-templateview-brandauthor,
+        .docs-hs-tmp-category-header,
+        .docs-homescreen-empty-section-notice-message,
+        .docs-homescreen-empty-section-new-user-notice-heading,
+        .docs-homescreen-empty-section-create,
+        .docs-homescreen-leftmenu-material-menu-header-text
+    ) {
+        color: var(--tertiary-text-color) !important;
+    }
+
+    :is(
+        .docs-homescreen-owner-filter-button,
+        .docs-homescreen-editorbar-actionbutton,
+        .docs-homescreen-item-overflow,
+        .docs-hs-tmp-contractedheader-overflow,
+        .docs-homescreen-templates-bar .jfk-button,
+        .docs-hs-tmp-sch .jfk-button,
+        .docs-homescreen-floater-header .jfk-button,
+        .modal-dialog-buttons button
+    ) {
+        background-color: var(--secondary-background-color) !important;
+        background-image: none !important;
+        border-color: var(--lighter-border-color) !important;
+        color: var(--primary-text-color) !important;
+    }
+
+    :is(
+        .docs-homescreen-grid-item:hover
+            .docs-homescreen-grid-item-metadata-container,
+        .docs-homescreen-list-item:hover,
+        .docs-homescreen-owner-filter-button:hover,
+        .docs-homescreen-editorbar-actionbutton:hover,
+        .docs-homescreen-item-overflow:hover,
+        .docs-hs-tmp-contractedheader-overflow:hover,
+        .docs-homescreen-leftmenu a:hover,
+        .docs-homescreen-navdrawer a:hover,
+        .goog-menuitem-highlight,
+        .goog-menuitem-hover,
+        .ASO_SUGGESTION_HIGHLIGHTED,
+        .jfk-button-hover,
+        .modal-dialog-buttons button:hover
+    ) {
+        background-color: var(--tertiary-background-color) !important;
+    }
+
+    :is(
+        .goog-option-selected,
+        .docs-homescreen-list-item[aria-selected="true"],
+        .docs-homescreen-grid-item[aria-selected="true"]
+            .docs-homescreen-grid-item-metadata-container,
+        .docs-homescreen-editorbar-actionbutton[aria-pressed="true"],
+        .docs-homescreen-owner-filter-button[aria-expanded="true"]
+    ) {
+        background-color: color-mix(
+            in srgb,
+            var(--dad-home-accent) 23%,
+            var(--primary-background-color)
+        ) !important;
+    }
+
+    :is(
+        .docs-homescreen-templates-templateview-brandlink,
+        .docs-homescreen-leftmenu-material-menu-header-link
+    ) {
+        color: var(--dad-home-accent) !important;
+    }
+
+    // These controls use monochrome CSS masks. File-type and brand icons
+    // use separate classes and retain their original colors.
+    :is(
+        .docs-homescreen-dropdown-arrow-24,
+        .docs-homescreen-folder-outline-24,
+        .docs-homescreen-grid-view-24,
+        .docs-homescreen-item-overflow-24,
+        .docs-homescreen-list-view-24,
+        .docs-homescreen-sort-roboto-24,
+        .docs-homescreen-unfold-more-gm-24
+    ) {
+        background-color: var(--secondary-text-color) !important;
+    }
+
+    :is(
+            .docs-homescreen-gb-container,
+            .docs-homescreen-homescreenmain,
+            .docs-homescreen-templates-bar,
+            .docs-hs-tmp-sch,
+            .docs-homescreen-leftmenu,
+            .docs-homescreen-navdrawer,
+            .goog-menu,
+            .modal-dialog
+        )
+        :is(a, button, input, [role="button"], [tabindex]):focus-visible {
+        outline: 2px solid var(--dad-home-accent) !important;
+        outline-offset: -2px;
+    }
+
+    ::selection {
+        background-color: var(--dad-home-accent);
+        color: var(--dad-home-on-accent);
+    }
+
+    // The header's monochrome search and menu glyphs use SVG. Docs also
+    // uses Closure image sprites for some controls.
+    :is(
+            #aso_search_form_anchor button,
+            .docs-homescreen-gb-container #gb button:not(:has(img)),
+            .docs-homescreen-gb-container #gb [role="button"]:not(:has(img))
+        )
+        > svg {
+        color: var(--secondary-text-color) !important;
+        fill: currentcolor;
+    }
+
+    &.DocsAfterDark_dark
+        :is(
+            .docs-homescreen-owner-filter-button,
+            .docs-homescreen-editorbar-actionbutton,
+            .docs-homescreen-item-overflow,
+            .docs-homescreen-templates-bar .jfk-button,
+            .docs-hs-tmp-sch .jfk-button,
+            .modal-dialog-title-close
+        )
+        :is(.docs-icon-img, .goog-menu-button-dropdown) {
+        filter: grayscale(1) brightness(0) invert(0.9);
+    }
+
+    :is(.modal-dialog-bg:not(iframe), .docs-homescreen-leftmenu-overlay) {
+        background-color: var(--dad-home-scrim) !important;
+        opacity: 1 !important;
+    }
+
+    .modal-dialog-content input:not([type="checkbox"], [type="radio"]) {
+        background-color: var(--primary-background-color) !important;
+        border-color: var(--lighter-border-color) !important;
+        color: var(--primary-text-color) !important;
+    }
+
+    :is(.modal-dialog-buttons .goog-buttonset-default, .jfk-button-action) {
+        background-color: var(--dad-home-accent) !important;
+        color: var(--dad-home-on-accent) !important;
+    }
+
+    :is(.goog-tooltip, [role="tooltip"]) {
+        background-color: var(--dad-home-tooltip) !important;
+        border-color: var(--dad-home-tooltip) !important;
+        color: var(--dad-home-tooltip-text) !important;
+    }
+
+    :is(.docs-homescreen-leftmenu-menuseparator, .goog-menuseparator) {
+        border-color: var(--lighter-border-color) !important;
+    }
+}
+
+@media screen and (forced-colors: none) {
+    html.DocsAfterDark_home {
+        &.DocsAfterDark_dark.DocsAfterDark_normal {
+            @include palette.dark-normal;
+        }
+
+        &.DocsAfterDark_dark.DocsAfterDark_midnight {
+            @include palette.dark-midnight;
+        }
+
+        &.DocsAfterDark_light.DocsAfterDark_normal {
+            @include palette.light-normal;
+        }
+
+        &.DocsAfterDark_dark {
+            --dad-home-accent: hsl(var(--DocsAfterDark_accentHue) 75% 76%);
+            --dad-home-on-accent: #111;
+            --dad-home-scrim: rgb(0 0 0 / 65%);
+            --dad-home-tooltip: #e6e6e6;
+            --dad-home-tooltip-text: #1a1a1a;
+        }
+
+        &.DocsAfterDark_light {
+            --dad-home-accent: hsl(var(--DocsAfterDark_accentHue) 65% 28%);
+            --dad-home-on-accent: #fff;
+            --dad-home-scrim: rgb(0 0 0 / 40%);
+            --dad-home-tooltip: #262626;
+            --dad-home-tooltip-text: #fff;
+        }
+
+        &:is(.DocsAfterDark_dark, .DocsAfterDark_light) {
+            @include components;
+        }
+    }
+}

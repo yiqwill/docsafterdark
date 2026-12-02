@@ -40,3 +40,6 @@ jobs:
 
             - name: run validation build
               run: npm run build
+
+            - name: run homepage regression tests
+              run: node --test tests/home.test.mjs
