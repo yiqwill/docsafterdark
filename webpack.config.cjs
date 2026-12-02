@@ -38,6 +38,7 @@ module.exports = (env, argv) => {
                     {
                         from: "LICENSE",
                         to: "LICENSE",
+                        toType: "file",
                     },
                     {
                         from: "README.md",
