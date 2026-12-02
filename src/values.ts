@@ -11,11 +11,11 @@ const STYLE_PROPERTY_PREFIX = "--DocsAfterDark_";
 const SELECTOR_PREFIX = "DocsAfterDark_";
 
 const links = {
-    github: "https://github.com/waymondrang/docsafterdark",
+    github: "https://github.com/yiqwill/docsafterdark",
     donate: "https://www.buymeacoffee.com/waymondrang",
-    releases: "https://github.com/waymondrang/docsafterdark/releases",
+    releases: "https://github.com/yiqwill/docsafterdark/releases",
     release: (version: string) => {
-        return `https://github.com/waymondrang/docsafterdark/releases/tag/v${version}`;
+        return `https://github.com/yiqwill/docsafterdark/releases/tag/v${version}`;
     },
     guide: "https://docsafterdark.com/guide",
 };

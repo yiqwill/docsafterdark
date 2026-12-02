@@ -1,7 +1,7 @@
 {
     "name": "docsafterdark",
-    "version": "2.0.4",
-    "description": "Beyond dark mode for Google Docs",
+    "version": "2.0.5",
+    "description": "Themes for the Google Docs homepage and editor",
     "type": "module",
     "devDependencies": {
         "@eslint/js": "^9.39.2",
@@ -26,13 +26,13 @@
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/waymondrang/docsafterdark.git"
+        "url": "git+https://github.com/yiqwill/docsafterdark.git"
     },
     "author": "Raymond Wang",
     "bugs": {
-        "url": "https://github.com/waymondrang/docsafterdark/issues"
+        "url": "https://github.com/yiqwill/docsafterdark/issues"
     },
-    "homepage": "https://docsafterdark.com/",
+    "homepage": "https://github.com/yiqwill/docsafterdark",
     "scripts": {
         "build": "./build.sh",
         "check": "prettier --check . && eslint src && stylelint '**/*.scss'",

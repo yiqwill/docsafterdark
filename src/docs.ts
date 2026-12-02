@@ -457,10 +457,10 @@ class DocsAfterDark {
 
         if (this.extensionData.version.last_version == "") {
             textElement.textContent =
-                "Thank you for installing DocsAfterDark! Read release notes on ";
+                "Thank you for installing DocsAfterDark Home! Read release notes on ";
         } else {
             textElement.textContent =
-                "DocsAfterDark has been updated to version " +
+                "DocsAfterDark Home has been updated to version " +
                 CURRENT_VERSION +
                 ". Read release notes on ";
         }

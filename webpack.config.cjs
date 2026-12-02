@@ -36,6 +36,14 @@ module.exports = (env, argv) => {
             new CopyWebpackPlugin({
                 patterns: [
                     {
+                        from: "LICENSE",
+                        to: "LICENSE",
+                    },
+                    {
+                        from: "README.md",
+                        to: "README.md",
+                    },
+                    {
                         from: "src/popup.html",
                         to: "popup.html",
                     },
