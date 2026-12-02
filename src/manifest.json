@@ -8,7 +8,7 @@
         {
             "matches": ["*://docs.google.com/document/*"],
             "js": ["docs.bundle.js"],
-            "css": ["global.bundle.css"]
+            "css": ["global.bundle.css", "home.bundle.css"]
         }
     ],
     "action": {

@@ -7,15 +7,14 @@ import {
     enabledClass,
     links,
     replacements,
-    themeClasses,
 } from "./values";
+import { initializeHomepage } from "./home";
 import { Logger } from "./logger";
+import { applyAccentColor, applyTheme, clearTheme } from "./theme";
 import {
-    DarkModeOperation,
     DocumentBackground,
     ExtensionMode,
     InvertMode,
-    LightModeOperation,
     type AccentColorOptions,
     type ExtensionData,
     type MessageListener,
@@ -301,37 +300,6 @@ class DocsAfterDark {
         this.updateExtension();
     };
 
-    // NOTE: When this function is called, the extension will be in DarkMode
-    //       operation. Vice versa for updateLightMode().
-
-    private updateDarkMode() {
-        if (this.extensionData.dark_mode.variant === DarkModeOperation.Normal) {
-            addClassToHTML(themeClasses.dark, themeClasses.normal);
-        } else if (
-            this.extensionData.dark_mode.variant === DarkModeOperation.Midnight
-        ) {
-            addClassToHTML(themeClasses.dark, themeClasses.midnight);
-        } else {
-            throw new Error(
-                "Unknown dark mode operation: " +
-                    this.extensionData.dark_mode.variant
-            );
-        }
-    }
-
-    private updateLightMode() {
-        if (
-            this.extensionData.light_mode.variant === LightModeOperation.Normal
-        ) {
-            addClassToHTML(themeClasses.light, themeClasses.normal);
-        } else {
-            throw new Error(
-                "Unknown light mode operation: " +
-                    this.extensionData.light_mode.variant
-            );
-        }
-    }
-
     private updateExtension() {
         // Always update version, regardless of extension mode
         this.updateVersion();
@@ -344,12 +312,12 @@ class DocsAfterDark {
         this.updateDocumentBackground();
         this.updateDocumentInvert();
         this.updateDocumentBorder();
-        this.updateAccentColor();
+        applyAccentColor(this.extensionData.accent_color);
         this.updateButton();
     }
 
     private updateMode(): boolean {
-        this.resetMode();
+        clearTheme();
 
         if (this.extensionData.mode === ExtensionMode.Off) {
             this.removeExtension();
@@ -361,21 +329,8 @@ class DocsAfterDark {
         addClassToHTML(enabledClass);
         insertStylesheet("docs.bundle.css", "stylesheet");
 
-        if (this.extensionData.mode === ExtensionMode.Dark) {
-            this.updateDarkMode();
-        } else if (this.extensionData.mode === ExtensionMode.Light) {
-            this.updateLightMode();
-        } else {
-            throw new Error(
-                "Unknown extension operation: " + this.extensionData.mode
-            );
-        }
-
+        applyTheme(this.extensionData);
         return true;
-    }
-
-    private resetMode(): void {
-        removeClassFromHTML(...Object.values(themeClasses));
     }
 
     private updateDocumentBackground() {
@@ -422,13 +377,6 @@ class DocsAfterDark {
         } else {
             setStyleProperty("documentBorder", documentBorder.off);
         }
-    }
-
-    private updateAccentColor() {
-        setStyleProperty(
-            "accentHue",
-            this.extensionData.accent_color.hue.toString()
-        );
     }
 
     private buttonCallback(event: MouseEvent) {
@@ -594,7 +542,7 @@ class DocsAfterDark {
 
 (async () => {
     if (isOnHomepage()) {
-        Logger.debug("On Google Docs homepage, will not enable DocsAfterDark.");
+        await initializeHomepage();
         return;
     }
 

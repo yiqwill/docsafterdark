@@ -68,6 +68,10 @@ sass src/scss/global.scss build/global.bundle.css || {
     print_error "global.scss compilation failed"
     exit 1
 }
+sass src/scss/home.scss build/home.bundle.css || {
+    print_error "home.scss compilation failed"
+    exit 1
+}
 
 ################
 # WEB-EXT LINT #

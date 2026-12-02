@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Docs homepage theme fixture</title>
+        <style>
+            body,
+            #gb,
+            .docs-homescreen-container,
+            .goog-menu,
+            .modal-dialog {
+                background: white;
+                color: #202124;
+            }
+            .docs-homescreen-fcc-content {
+                background: #f0f4f9;
+            }
+            .docs-homescreen-grid-item {
+                border: 1px solid #c4c7c5;
+                max-width: 14rem;
+                cursor: pointer;
+            }
+            .docs-homescreen-grid-item-thumbnail,
+            .docs-homescreen-templates-templateview-preview {
+                display: block;
+                width: 10rem;
+                height: 5rem;
+                background: linear-gradient(120deg, #d3e3fd 30%, #63a678 90%);
+            }
+            .docs-hs-tmp-sch,
+            .docs-homescreen-homescreenmain {
+                padding: 0.75rem;
+            }
+            .modal-dialog {
+                border: 1px solid #c4c7c5;
+                padding: 1rem;
+                max-width: 20rem;
+            }
+            [hidden] {
+                display: none !important;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="docs-homescreen-gb-container">
+            <header id="gb" role="banner">
+                <button type="button" id="drawer-toggle">Main menu</button>
+                <form id="aso_search_form_anchor" role="search">
+                    <input
+                        type="search"
+                        aria-label="Search"
+                        placeholder="Search"
+                    />
+                </form>
+            </header>
+        </div>
+        <div class="docs-homescreen-container docs-homescreen-docs">
+            <div class="docs-homescreen-fcc-content">
+                <section class="docs-hs-tmp-sch">
+                    <h2 class="docs-hs-tmp-contractedheader-text">
+                        Start a new document
+                    </h2>
+                    <div
+                        class="docs-homescreen-templates-templateview-preview"
+                    ></div>
+                    <div class="docs-homescreen-templates-templateview-title">
+                        Example template
+                    </div>
+                    <button type="button" id="gallery" class="jfk-button">
+                        Template gallery
+                    </button>
+                </section>
+            </div>
+            <main class="docs-homescreen-homescreenmain">
+                <h2 class="docs-homescreen-floater-header-title">
+                    Recent documents
+                </h2>
+                <button
+                    type="button"
+                    id="view"
+                    class="docs-homescreen-editorbar-actionbutton"
+                >
+                    Toggle view
+                </button>
+                <button
+                    type="button"
+                    id="owner"
+                    class="docs-homescreen-owner-filter-button"
+                >
+                    Owner
+                </button>
+                <button
+                    type="button"
+                    id="picker"
+                    class="docs-homescreen-editorbar-actionbutton"
+                >
+                    Open file picker
+                </button>
+                <div id="items" role="listbox">
+                    <article
+                        class="docs-homescreen-grid-item"
+                        tabindex="0"
+                        role="option"
+                    >
+                        <div class="docs-homescreen-grid-item-thumbnail"></div>
+                        <div
+                            class="docs-homescreen-grid-item-metadata-container"
+                        >
+                            <a
+                                class="docs-homescreen-grid-item-title"
+                                href="/document/d/fixture/edit"
+                                >Example document</a
+                            >
+                            <button
+                                class="docs-homescreen-item-overflow"
+                                type="button"
+                            >
+                                More actions
+                            </button>
+                        </div>
+                    </article>
+                </div>
+            </main>
+        </div>
+        <div
+            hidden
+            id="drawer"
+            class="goog-menu docs-homescreen-leftmenu"
+            role="menu"
+        >
+            <span class="docs-homescreen-leftmenu-menuitem-text">Docs</span>
+        </div>
+        <div hidden id="suggestions" class="ASO_PANEL">
+            <div class="ASO_SUGGESTIONS_CONTAINER" role="listbox">
+                <div role="option">Example result</div>
+            </div>
+        </div>
+        <div hidden id="menu" class="jfk-bubble docsshared-menu-bubble">
+            <div class="goog-menu" role="menu">
+                <div class="goog-menuitem-content" role="menuitem">
+                    Example menu action
+                </div>
+            </div>
+        </div>
+        <div hidden class="modal-dialog-bg"></div>
+        <div
+            hidden
+            class="google-picker modal-dialog"
+            role="dialog"
+            aria-label="File picker"
+        >
+            <div class="google-picker modal-dialog-content">
+                <iframe title="Fixture picker" src="/picker/v2/home"></iframe>
+            </div>
+        </div>
+        <script>
+            const toggle = (trigger, target) => {
+                document
+                    .querySelector(trigger)
+                    .addEventListener("click", () => {
+                        const element = document.querySelector(target);
+                        element.hidden = !element.hidden;
+                    });
+            };
+            toggle("#drawer-toggle", "#drawer");
+            toggle("#owner", "#menu");
+            toggle(".docs-homescreen-item-overflow", "#menu");
+            toggle("#picker", ".modal-dialog");
+            toggle("#picker", ".modal-dialog-bg");
+            document
+                .querySelector('input[type="search"]')
+                .addEventListener("input", ({ target }) => {
+                    document.querySelector("#suggestions").hidden =
+                        !target.value;
+                });
+            document.querySelector("#view").addEventListener("click", () => {
+                const item = document.querySelector("#items article");
+                item.classList.toggle("docs-homescreen-grid-item");
+                item.classList.toggle("docs-homescreen-list-item");
+            });
+            document.querySelector("#gallery").addEventListener("click", () => {
+                const url = new URL(location.href);
+                if (url.searchParams.has("ftv")) {
+                    url.searchParams.delete("ftv");
+                } else {
+                    url.searchParams.set("ftv", "1");
+                }
+                history.pushState(null, "", url);
+            });
+        </script>
+    </body>
+</html>
