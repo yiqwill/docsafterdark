@@ -9,17 +9,20 @@ const bundle = readFileSync(
     "utf8"
 );
 
-function boot(pathname, { marker = false } = {}) {
+function boot(pathname, { marker = false, loading = false } = {}) {
     const classes = new Set();
     const style = new Map();
     const storageListeners = [];
     const messageListeners = [];
     const windowListeners = new Map();
+    const documentListeners = new Map();
+    const elements = new Map();
     const reads = [];
     const writes = [];
     const chrome = {
         runtime: {
             getManifest: () => ({ version: "0.0.0" }),
+            getURL: (path) => `chrome-extension://fixture/${path}`,
             onMessage: { addListener: (fn) => messageListeners.push(fn) },
         },
         storage: {
@@ -33,11 +36,26 @@ function boot(pathname, { marker = false } = {}) {
         },
     };
     const document = {
+        readyState: loading ? "loading" : "complete",
+        head: null,
+        body: null,
+        addEventListener: (type, fn) => documentListeners.set(type, fn),
+        createElement: () => ({}),
+        getElementById: (id) => elements.get(id) ?? null,
         querySelector(selector) {
-            assert.equal(selector, ".docs-homescreen-gb-container");
-            return marker ? {} : null;
+            if (selector === ".docs-homescreen-gb-container") {
+                return marker && document.readyState !== "loading" ? {} : null;
+            }
+            if (selector.startsWith("#")) {
+                return elements.get(selector.slice(1)) ?? null;
+            }
+            return null;
         },
         documentElement: {
+            appendChild(element) {
+                elements.set(element.id, element);
+                element.remove = () => elements.delete(element.id);
+            },
             classList: {
                 add: (...tokens) =>
                     tokens.forEach((token) => classes.add(token)),
@@ -67,14 +85,16 @@ function boot(pathname, { marker = false } = {}) {
         storageListeners,
         messageListeners,
         windowListeners,
+        documentListeners,
+        elements,
         classes,
         style,
     };
 }
 
-test("recognizes landing routes and leaves editor routes on upstream startup", () => {
+test("recognizes landing routes before the Docs homepage DOM is ready", () => {
     for (const path of ["/document/", "/document/u/0/", "/document/u/2"]) {
-        const page = boot(path);
+        const page = boot(path, { loading: true });
         assert.deepEqual(Array.from(page.reads[0].keys), [
             "mode",
             "dark_mode",
@@ -99,6 +119,29 @@ test("recognizes landing routes and leaves editor routes on upstream startup", (
         assert.ok(page.reads[0].keys.includes("version"));
         assert.ok(page.reads[0].keys.includes("invert"));
         assert.equal(page.storageListeners.length, 0);
+    }
+});
+
+test("starts the editor theme before the head and body exist and respects Off", async () => {
+    for (const mode of [0, 2]) {
+        const page = boot("/document/u/0/d/example/edit", { loading: true });
+        assert.ok(page.documentListeners.has("DOMContentLoaded"));
+        assert.ok(page.reads[0].keys.includes("doc_bg"));
+        assert.equal(page.elements.size, 0);
+        page.reads[0].resolve({ mode });
+        await setImmediate();
+
+        if (mode === 2) {
+            assert.ok(page.classes.has("DocsAfterDark_dark"));
+            assert.equal(
+                page.elements.get("DocsAfterDark_stylesheet").href,
+                "chrome-extension://fixture/docs.bundle.css"
+            );
+            page.storageListeners[0]({ mode: { newValue: 0 } }, "local");
+        }
+        assert.equal(page.classes.size, 0);
+        assert.equal(page.elements.size, 0);
+        assert.deepEqual(page.writes, []);
     }
 });
 

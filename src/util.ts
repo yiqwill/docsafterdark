@@ -256,7 +256,7 @@ function insertStylesheet(path: string, id: string): void {
     link.type = "text/css";
     link.href = getAssetURL(path);
 
-    document.head.appendChild(link);
+    (document.head ?? document.documentElement).appendChild(link);
 }
 
 function getAssetURL(path: string): string {

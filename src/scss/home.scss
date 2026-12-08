@@ -300,6 +300,25 @@
             --dad-home-scrim: rgb(0 0 0 / 65%);
             --dad-home-tooltip: #e6e6e6;
             --dad-home-tooltip-text: #1a1a1a;
+
+            .docs-homescreen-grid-container {
+                > .docs-homescreen-grid-header {
+                    background-color: var(--root-background-color) !important;
+                }
+
+                .docs-homescreen-grid-item {
+                    border: 1px solid var(--primary-border-color) !important;
+                    border-radius: 8px;
+
+                    > .docs-homescreen-grid-item-thumbnail {
+                        border-radius: 7px 7px 0 0;
+                    }
+
+                    > .docs-homescreen-grid-item-metadata-container {
+                        border-radius: 0 0 7px 7px;
+                    }
+                }
+            }
         }
 
         &.DocsAfterDark_light {

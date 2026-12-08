@@ -46,8 +46,9 @@ const REPLACEMENTS_PATH = "assets/replacements/";
 class DocsAfterDark {
     private extensionData: ExtensionData = defaultExtensionData;
     private isTempDisabled: boolean = false;
+    private domReady = false;
 
-    async initialize(): Promise<void> {
+    async initialize(whenReady?: Promise<void>): Promise<void> {
         Logger.info("Hello from DocsAfterDark!");
 
         const data = await getExtensionData();
@@ -98,17 +99,23 @@ class DocsAfterDark {
 
         Logger.debug(this.extensionData);
 
-        // Run functions that aren't dependent on extension data
         this.replaceStyleURLs();
-        this.registerMetricWidgetWatcher();
-
+        registerStorageListener(this.handleStorageUpdate);
+        registerMessageListener(this.handleMessageUpdate);
         this.updateExtension();
+
+        // Apply the saved theme during parsing. UI that needs the body waits
+        // until it is safe to mount.
+        await whenReady;
+        this.domReady = true;
+        this.registerMetricWidgetWatcher();
+        this.updateVersion();
+        if (this.extensionData.mode !== ExtensionMode.Off) {
+            this.updateButton();
+        }
 
         // Save the storage data to persist the default settings
         await setStorage(this.extensionData);
-
-        registerStorageListener(this.handleStorageUpdate);
-        registerMessageListener(this.handleMessageUpdate);
     }
 
     private raiseButton(raise: boolean) {
@@ -301,8 +308,9 @@ class DocsAfterDark {
     };
 
     private updateExtension() {
-        // Always update version, regardless of extension mode
-        this.updateVersion();
+        if (this.domReady) {
+            this.updateVersion();
+        }
 
         // Do not continue update if extension is off
         if (!this.updateMode()) {
@@ -313,7 +321,9 @@ class DocsAfterDark {
         this.updateDocumentInvert();
         this.updateDocumentBorder();
         applyAccentColor(this.extensionData.accent_color);
-        this.updateButton();
+        if (this.domReady) {
+            this.updateButton();
+        }
     }
 
     private updateMode(): boolean {
@@ -546,6 +556,35 @@ class DocsAfterDark {
         return;
     }
 
+    const whenReady =
+        document.readyState === "loading"
+            ? new Promise<void>((resolve) => {
+                  document.addEventListener(
+                      "DOMContentLoaded",
+                      () => resolve(),
+                      {
+                          once: true,
+                      }
+                  );
+              })
+            : undefined;
+
+    // The fallback homepage marker is only reliable after parsing. Standard
+    // editor URLs can start their storage read immediately.
+    if (
+        !/^\/document\/(?:u\/\d+\/)?d\/[^/]+\/(?:edit|view)\/?$/.test(
+            location.pathname
+        )
+    ) {
+        if (whenReady) {
+            await whenReady;
+        }
+        if (isOnHomepage()) {
+            await initializeHomepage();
+            return;
+        }
+    }
+
     const extension = new DocsAfterDark();
-    extension.initialize();
+    await extension.initialize(whenReady);
 })();
