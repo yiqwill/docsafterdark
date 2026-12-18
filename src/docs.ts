@@ -103,6 +103,7 @@ class DocsAfterDark {
         registerStorageListener(this.handleStorageUpdate);
         registerMessageListener(this.handleMessageUpdate);
         this.updateExtension();
+        this.watchStylesheetOrder();
 
         // Apply the saved theme during parsing. UI that needs the body waits
         // until it is safe to mount.
@@ -116,6 +117,43 @@ class DocsAfterDark {
 
         // Save the storage data to persist the default settings
         await setStorage(this.extensionData);
+    }
+
+    private watchStylesheetOrder() {
+        let observedHead: HTMLHeadElement | null = null;
+        const updateOrder = () => {
+            const head = document.head;
+            if (!head) {
+                return;
+            }
+            if (head !== observedHead) {
+                observer.disconnect();
+                observer.observe(document.documentElement, { childList: true });
+                observer.observe(head, { childList: true });
+                observedHead = head;
+            }
+            const stylesheet = getElement("stylesheet");
+            if (!stylesheet) {
+                return;
+            }
+            const stylesheets = head.querySelectorAll(
+                'style, link[rel~="stylesheet"]'
+            );
+            if (stylesheet === stylesheets.item(stylesheets.length - 1)) {
+                return;
+            }
+
+            // The parser and Docs can add equally specific rules after our
+            // early injection. Keep the loaded theme after those styles.
+            if ("moveBefore" in head && typeof head.moveBefore === "function") {
+                head.moveBefore(stylesheet, null);
+            } else {
+                head.appendChild(stylesheet);
+            }
+        };
+        const observer = new MutationObserver(updateOrder);
+        observer.observe(document.documentElement, { childList: true });
+        updateOrder();
     }
 
     private raiseButton(raise: boolean) {

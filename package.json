@@ -1,6 +1,6 @@
 {
     "name": "docsafterdark",
-    "version": "2.0.6",
+    "version": "2.0.7",
     "description": "Themes for the Google Docs homepage and editor",
     "type": "module",
     "devDependencies": {

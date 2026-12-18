@@ -17,6 +17,7 @@ function boot(pathname, { marker = false, loading = false } = {}) {
     const windowListeners = new Map();
     const documentListeners = new Map();
     const elements = new Map();
+    const observers = [];
     const reads = [];
     const writes = [];
     const chrome = {
@@ -76,6 +77,19 @@ function boot(pathname, { marker = false, loading = false } = {}) {
         console,
         document,
         location: { pathname },
+        MutationObserver: class {
+            constructor(callback) {
+                this.callback = callback;
+                this.targets = new Set();
+                observers.push(this);
+            }
+            observe(target) {
+                this.targets.add(target);
+            }
+            disconnect() {
+                this.targets.clear();
+            }
+        },
         window,
     });
 
@@ -89,6 +103,14 @@ function boot(pathname, { marker = false, loading = false } = {}) {
         elements,
         classes,
         style,
+        document,
+        mutate(target) {
+            for (const observer of observers) {
+                if (observer.targets.has(target)) {
+                    observer.callback();
+                }
+            }
+        },
     };
 }
 
@@ -143,6 +165,70 @@ test("starts the editor theme before the head and body exist and respects Off", 
         assert.equal(page.elements.size, 0);
         assert.deepEqual(page.writes, []);
     }
+});
+
+test("keeps the editor theme after the native stylesheets added during startup", async () => {
+    const page = boot("/document/d/example/edit", { loading: true });
+    page.reads[0].resolve({ mode: 2 });
+    await setImmediate();
+
+    const theme = page.elements.get("DocsAfterDark_stylesheet");
+    const native = { id: "native" };
+    const children = [native];
+    const removeTheme = theme.remove;
+    theme.remove = () => {
+        removeTheme();
+        children.splice(children.indexOf(theme), 1);
+    };
+    const head = {
+        querySelectorAll: () => ({
+            length: children.length,
+            item: (index) => children[index] ?? null,
+        }),
+        moveBefore(element) {
+            const oldIndex = children.indexOf(element);
+            if (oldIndex >= 0) {
+                children.splice(oldIndex, 1);
+            }
+            children.push(element);
+        },
+    };
+    page.document.head = head;
+    page.mutate(page.document.documentElement);
+    assert.deepEqual(children, [native, theme]);
+
+    const lateNative = { id: "late-native" };
+    children.push(lateNative);
+    page.mutate(head);
+    assert.deepEqual(children, [native, lateNative, theme]);
+
+    page.storageListeners[0]({ mode: { newValue: 0 } }, "local");
+    page.mutate(head);
+    assert.deepEqual(children, [native, lateNative]);
+});
+
+test("only marks homepage keyboard navigation after Tab and resets it on return", async () => {
+    const page = boot("/document/u/0/");
+    const keyboardClass = "DocsAfterDark_homeKeyboardNavigation";
+    const keydown = page.windowListeners.get("keydown");
+    page.reads[0].resolve({ mode: 2 });
+    await setImmediate();
+
+    assert.ok(!page.classes.has(keyboardClass));
+    keydown({ key: "Shift" });
+    assert.ok(!page.classes.has(keyboardClass));
+    keydown({ key: "Tab" });
+    assert.ok(page.classes.has(keyboardClass));
+    page.windowListeners.get("pointerdown")();
+    assert.ok(!page.classes.has(keyboardClass));
+
+    keydown({ key: "Tab" });
+    page.windowListeners.get("pageshow")({ persisted: true });
+    assert.ok(!page.classes.has(keyboardClass));
+    page.reads[1].resolve({ mode: 0 });
+    await setImmediate();
+    keydown({ key: "Tab" });
+    assert.ok(!page.classes.has(keyboardClass));
 });
 
 test("reconciles popup changes during startup and clears theme effects in Off", async () => {

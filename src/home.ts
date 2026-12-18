@@ -17,6 +17,7 @@ import { defaultExtensionData, STYLE_PROPERTY_PREFIX } from "./values";
 type HomeSettings = ThemeSettings & Pick<ExtensionData, "accent_color">;
 
 const homeClass = "home";
+const keyboardNavigationClass = "homeKeyboardNavigation";
 const defaults: HomeSettings = {
     mode: defaultExtensionData.mode,
     dark_mode: defaultExtensionData.dark_mode,
@@ -30,6 +31,10 @@ export async function initializeHomepage() {
 
     function render() {
         clearTheme();
+
+        if (settings.mode !== ExtensionMode.Dark) {
+            removeClassFromHTML(keyboardNavigationClass);
+        }
 
         if (settings.mode === ExtensionMode.Off) {
             removeClassFromHTML(homeClass);
@@ -110,8 +115,26 @@ export async function initializeHomepage() {
         }
     });
 
+    // Docs focuses its Recent listbox on load. Chrome matches :focus-visible
+    // for that focus as well as for Tab, so track actual keyboard navigation.
+    window.addEventListener(
+        "keydown",
+        (event) => {
+            if (event.key === "Tab" && settings.mode === ExtensionMode.Dark) {
+                addClassToHTML(keyboardNavigationClass);
+            }
+        },
+        true
+    );
+    window.addEventListener(
+        "pointerdown",
+        () => removeClassFromHTML(keyboardNavigationClass),
+        true
+    );
+
     window.addEventListener("pageshow", (event) => {
         if (event.persisted) {
+            removeClassFromHTML(keyboardNavigationClass);
             void readSettings();
         }
     });

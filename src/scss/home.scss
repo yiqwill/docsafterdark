@@ -301,6 +301,14 @@
             --dad-home-tooltip: #e6e6e6;
             --dad-home-tooltip-text: #1a1a1a;
 
+            &:not(.DocsAfterDark_homeKeyboardNavigation)
+                .docs-homescreen-grid-container
+                .docs-homescreen-item-section:has(
+                    > .docs-homescreen-grid-item
+                ):focus {
+                outline: none !important;
+            }
+
             .docs-homescreen-grid-container {
                 > .docs-homescreen-grid-header {
                     background-color: var(--root-background-color) !important;
@@ -315,6 +323,7 @@
                     }
 
                     > .docs-homescreen-grid-item-metadata-container {
+                        border-top-color: transparent !important;
                         border-radius: 0 0 7px 7px;
                     }
                 }
