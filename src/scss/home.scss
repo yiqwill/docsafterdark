@@ -301,6 +301,15 @@
             --dad-home-tooltip: #e6e6e6;
             --dad-home-tooltip-text: #1a1a1a;
 
+            // The Google bar gives the wordmark its own light-theme color.
+            .docs-homescreen-gb-container
+                #gb
+                a[aria-label]
+                > [role="presentation"][aria-hidden="true"]
+                + span {
+                color: var(--primary-text-color) !important;
+            }
+
             &:not(.DocsAfterDark_homeKeyboardNavigation)
                 .docs-homescreen-grid-container
                 .docs-homescreen-item-section:has(
